@@ -53,3 +53,8 @@ jspm_packages/
 
 # Aider AI Chat
 .aider*
+.vscode/
+.ruff_cache/
+
+# Cloned by the frappe-semgrep-rules pre-commit hook
+frappe-semgrep-rules/
