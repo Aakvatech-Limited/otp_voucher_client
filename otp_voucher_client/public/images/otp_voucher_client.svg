@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48" fill="none">
+  <rect width="48" height="48" rx="12" fill="#2563EB"/>
+  <path d="M10 17a3 3 0 0 1 3-3h22a3 3 0 0 1 3 3v3.5a3.5 3.5 0 0 0 0 7V31a3 3 0 0 1-3 3H13a3 3 0 0 1-3-3v-3.5a3.5 3.5 0 0 0 0-7z" fill="#fff"/>
+  <path d="M29 14v20" stroke="#2563EB" stroke-width="2" stroke-dasharray="2.5 2.5"/>
+  <text x="19.5" y="28.5" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="9" font-weight="700" fill="#2563EB">OTP</text>
+</svg>
