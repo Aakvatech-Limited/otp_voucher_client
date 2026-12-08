@@ -1,0 +1,44 @@
+{
+ "charts": [],
+ "content": "[{\"id\":\"title\",\"type\":\"header\",\"data\":{\"text\":\"OTP Voucher Client\",\"col\":12}},{\"id\":\"shortcut_0\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"OTP Voucher Client Settings\",\"col\":4}},{\"id\":\"shortcut_1\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Voucher Sync Queue\",\"col\":4}}]",
+ "creation": "2026-12-08 12:00:00.000000",
+ "custom_blocks": [],
+ "docstatus": 0,
+ "doctype": "Workspace",
+ "for_user": "",
+ "hide_custom": 0,
+ "icon": "ticket",
+ "idx": 0,
+ "indicator_color": "blue",
+ "is_hidden": 0,
+ "label": "OTP Voucher Client",
+ "links": [],
+ "modified": "2026-12-08 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "OTP Voucher Client",
+ "name": "OTP Voucher Client",
+ "number_cards": [],
+ "owner": "Administrator",
+ "public": 1,
+ "quick_lists": [],
+ "roles": [],
+ "sequence_id": 0,
+ "shortcuts": [
+  {
+   "color": "Blue",
+   "doc_view": "List",
+   "label": "OTP Voucher Client Settings",
+   "link_to": "OTP Voucher Client Settings",
+   "type": "DocType"
+  },
+  {
+   "color": "Blue",
+   "doc_view": "List",
+   "label": "Voucher Sync Queue",
+   "link_to": "Voucher Sync Queue",
+   "type": "DocType"
+  }
+ ],
+ "standard": 1,
+ "title": "OTP Voucher Client"
+}
