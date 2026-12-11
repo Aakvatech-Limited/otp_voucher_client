@@ -1,6 +1,8 @@
 # OTP Voucher Client
 
-Frappe/ERPNext v16 app for store sites. A cashier uses it to redeem a central OTP voucher on a Sales Invoice.
+Frappe/ERPNext v15 app for store sites. A cashier uses it to redeem a central OTP voucher on a Sales Invoice.
+
+Use the branch that matches the store site: `version-15-hotfix` for v15 sites and `version-16-hotfix` for v16 sites. The issuer can run a different version from the stores, because they talk only through the HTTP API.
 
 The voucher issuer runs the companion app [otp_voucher](https://github.com/Aakvatech-Limited/otp_voucher). This app keeps no vouchers. It sends each step to the issuer and shows the reply. The customer receives a one-time code by SMS from the issuer and reads the code to the cashier.
 
@@ -47,7 +49,7 @@ The grand total must be more than the voucher amount. A voucher cannot pay a who
 ## Installation
 
 ```sh
-bench get-app --branch version-16-hotfix https://github.com/Aakvatech-Limited/otp_voucher_client.git
+bench get-app --branch version-15-hotfix https://github.com/Aakvatech-Limited/otp_voucher_client.git
 bench --site YOUR_SITE install-app otp_voucher_client
 bench --site YOUR_SITE migrate
 bench --site YOUR_SITE enable-scheduler
