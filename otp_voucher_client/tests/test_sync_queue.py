@@ -1,7 +1,7 @@
 from unittest.mock import MagicMock, patch
 
 import frappe
-from frappe.tests import IntegrationTestCase
+from frappe.tests.utils import FrappeTestCase
 
 from otp_voucher_client.services.issuer_client import IssuerUnavailable
 from otp_voucher_client.services.sync_queue import SyncQueue
@@ -9,7 +9,7 @@ from otp_voucher_client.services.sync_queue import SyncQueue
 CLIENT = "otp_voucher_client.services.sync_queue.IssuerClient"
 
 
-class TestSyncQueue(IntegrationTestCase):
+class TestSyncQueue(FrappeTestCase):
 	"""Acceptance test 8: an uncertain confirmation is retried and recorded once."""
 
 	def add(self, action="Confirm"):
