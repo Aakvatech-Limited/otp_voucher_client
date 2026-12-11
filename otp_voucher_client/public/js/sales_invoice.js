@@ -32,14 +32,27 @@ otp_voucher_client.setup_voucher = function (frm) {
 	if (has_voucher) {
 		frm.add_custom_button(__("Remove Voucher"), () =>
 			frappe.confirm(__("Remove the voucher from this sale?"), () =>
-				frappe
-					.xcall(`${VOUCHER_API}.remove_voucher`, { invoice: frm.doc.name }, "POST", { freeze: true })
+				otp_voucher_client
+					.call_server("remove_voucher", { invoice: frm.doc.name })
 					.then(() => frm.reload_doc())
 			)
 		);
 	} else {
 		frm.add_custom_button(__("Redeem Voucher"), () => otp_voucher_client.redeem(frm));
 	}
+};
+
+// frappe.xcall in v15 takes no freeze option, so a double click could send twice.
+otp_voucher_client.call_server = function (method, args) {
+	return new Promise((resolve, reject) => {
+		frappe.call({
+			method: `${VOUCHER_API}.${method}`,
+			args,
+			freeze: true,
+			callback: (r) => resolve(r.message),
+			error: (r) => reject(r?.message),
+		});
+	});
 };
 
 otp_voucher_client.redeem = async function (frm) {
@@ -115,9 +128,7 @@ otp_voucher_client.RedeemDialog = class RedeemDialog {
 	}
 
 	call(method, args) {
-		return frappe.xcall(`${VOUCHER_API}.${method}`, { invoice: this.frm.doc.name, ...args }, "POST", {
-			freeze: true,
-		});
+		return otp_voucher_client.call_server(method, { invoice: this.frm.doc.name, ...args });
 	}
 
 	start_resend_countdown(seconds) {
