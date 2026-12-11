@@ -1,7 +1,7 @@
 from unittest.mock import MagicMock, patch
 
 import frappe
-from frappe.tests import IntegrationTestCase
+from frappe.tests.utils import FrappeTestCase
 
 from otp_voucher_client.services.invoice_voucher import InvoiceVoucher
 from otp_voucher_client.services.issuer_client import IssuerUnavailable
@@ -49,7 +49,7 @@ def reply(ok=True, **values):
 	return frappe._dict(ok=ok, **values)
 
 
-class TestInvoiceVoucherRules(IntegrationTestCase):
+class TestInvoiceVoucherRules(FrappeTestCase):
 	"""Acceptance tests 3 and 6 on the store side."""
 
 	def test_locked_discount_cannot_be_edited(self):
