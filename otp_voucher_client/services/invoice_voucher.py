@@ -5,7 +5,7 @@ from frappe.utils import flt, fmt_money
 from otp_voucher_client.services.issuer_client import IssuerClient, IssuerUnavailable
 from otp_voucher_client.services.sync_queue import SyncQueue, enqueue_after_rollback
 
-# Set only by OTP verification. The cashier may clear them, never set them.
+# Set only by a verified redemption (SMS code or voucher ID). The cashier may clear them, never set them.
 LOCKED_FIELDS = ("voucher_redemption", "voucher_id", "voucher_amount", "voucher_mobile")
 
 
