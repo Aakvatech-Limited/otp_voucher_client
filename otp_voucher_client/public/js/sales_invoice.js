@@ -77,12 +77,36 @@ otp_voucher_client.RedeemDialog = class RedeemDialog {
 		this.dialog = new frappe.ui.Dialog({
 			title: __("Redeem Voucher"),
 			fields: [
-				{ fieldname: "mobile_no", fieldtype: "Data", label: __("Recipient Mobile Number"), reqd: 1 },
+				{
+					fieldname: "method",
+					fieldtype: "Select",
+					label: __("Redeem With"),
+					options: [
+						{ value: "mobile", label: __("Mobile Number and SMS Code") },
+						{ value: "voucher_id", label: __("Voucher ID") },
+					],
+					default: "mobile",
+					onchange: () => this.on_method_change(),
+				},
+				{
+					fieldname: "mobile_no",
+					fieldtype: "Data",
+					label: __("Recipient Mobile Number"),
+					depends_on: "eval:doc.method == 'mobile'",
+				},
 				{ fieldname: "otp", fieldtype: "Data", label: __("Code from SMS"), hidden: 1 },
+				{
+					fieldname: "voucher_id",
+					fieldtype: "Data",
+					options: "Barcode",
+					label: __("Voucher ID"),
+					description: __("Scan the voucher card or type the ID, for example VCH-7K3Q-9XPM."),
+					depends_on: "eval:doc.method == 'voucher_id'",
+				},
 				{ fieldname: "status", fieldtype: "HTML" },
 			],
 			primary_action_label: __("Send Code"),
-			primary_action: () => (this.otp_request ? this.verify() : this.send()),
+			primary_action: () => this.primary(),
 			secondary_action_label: __("Resend Code"),
 			secondary_action: () => this.send(),
 		});
@@ -94,12 +118,25 @@ otp_voucher_client.RedeemDialog = class RedeemDialog {
 		this.dialog.show();
 	}
 
+	primary() {
+		if (this.dialog.get_value("method") === "voucher_id") return this.redeem_by_id();
+		return this.otp_request ? this.verify() : this.send();
+	}
+
+	on_method_change() {
+		const by_id = this.dialog.get_value("method") === "voucher_id";
+		this.dialog.set_primary_action(by_id ? __("Apply Voucher") : __("Send Code"), () => this.primary());
+		this.show_status("", "");
+	}
+
 	async send() {
 		const mobile_no = this.dialog.get_value("mobile_no");
-		if (!mobile_no) return;
+		if (!mobile_no) return this.show_status(__("Enter the mobile number."), "red");
 		const reply = await this.call("request_otp", { mobile_no, request_id: frappe.utils.get_random(20) });
 		if (!reply.ok) return this.show_status(reply.message, "red");
 		this.otp_request = reply.otp_request;
+		// One voucher per dialog: once a code is sent, the method and number stay fixed.
+		this.dialog.set_df_property("method", "read_only", 1);
 		this.dialog.set_df_property("mobile_no", "read_only", 1);
 		this.dialog.set_df_property("otp", "hidden", 0);
 		this.dialog.set_df_property("otp", "reqd", 1);
@@ -114,11 +151,23 @@ otp_voucher_client.RedeemDialog = class RedeemDialog {
 		this.start_resend_countdown(reply.resend_after);
 	}
 
+	async redeem_by_id() {
+		const voucher_id = (this.dialog.get_value("voucher_id") || "").trim();
+		if (!voucher_id) return this.show_status(__("Enter or scan the voucher ID."), "red");
+		const reply = await this.call("redeem_voucher_id", { voucher_id });
+		if (!reply.ok) return this.show_status(reply.message, "red");
+		await this.applied(reply);
+	}
+
 	async verify() {
 		const otp = this.dialog.get_value("otp");
 		if (!otp) return;
 		const reply = await this.call("verify_otp", { otp_request: this.otp_request, otp });
 		if (!reply.ok) return this.show_status(reply.message, "red");
+		await this.applied(reply);
+	}
+
+	async applied(reply) {
 		this.dialog.hide();
 		await this.frm.reload_doc();
 		frappe.show_alert({
@@ -149,6 +198,7 @@ otp_voucher_client.RedeemDialog = class RedeemDialog {
 	}
 
 	show_status(message, color) {
+		if (!message) return this.dialog.fields_dict.status.$wrapper.empty();
 		this.dialog.fields_dict.status.$wrapper.html(
 			`<div class="indicator-pill ${color}" style="white-space: normal; height: auto; padding: 6px 10px;">
 				${frappe.utils.escape_html(message)}
