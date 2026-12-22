@@ -36,14 +36,23 @@ def verify_otp(invoice: str, otp_request: str, otp: str):
 		sale_ref=voucher.sale_ref,
 		cashier=frappe.session.user,
 	)
-	if not reply.ok:
-		return reply
-	# If the discount cannot be saved, the request rolls back; release the reservation then.
-	frappe.db.after_rollback.add(
-		lambda: enqueue_after_rollback("Release", doc, reply.redemption, "Could not apply discount to sale")
+	return apply_reply(doc, voucher, reply)
+
+
+@frappe.whitelist(methods=["POST"])
+def redeem_voucher_id(invoice: str, voucher_id: str):
+	"""Redeem a Voucher ID voucher: the issuer checks the ID and reserves it, with no SMS code."""
+	doc = get_draft(invoice)
+	voucher = InvoiceVoucher(doc)
+	voucher.assert_can_redeem()
+	reply = issuer_call(
+		"redeem_voucher_id",
+		voucher_id=voucher_id,
+		sale_total=voucher.eligible_total(),
+		sale_ref=voucher.sale_ref,
+		cashier=frappe.session.user,
 	)
-	voucher.apply(reply)
-	return frappe._dict(ok=True, amount=reply.amount, currency=reply.currency)
+	return apply_reply(doc, voucher, reply)
 
 
 @frappe.whitelist(methods=["POST"])
@@ -70,6 +79,17 @@ def get_draft(invoice):
 	if doc.docstatus != 0:
 		frappe.throw(_("Vouchers can be changed only on a draft Sales Invoice."))
 	return doc
+
+
+def apply_reply(doc, voucher, reply):
+	if not reply.ok:
+		return reply
+	# If the discount cannot be saved, the request rolls back; release the reservation then.
+	frappe.db.after_rollback.add(
+		lambda: enqueue_after_rollback("Release", doc, reply.redemption, "Could not apply discount to sale")
+	)
+	voucher.apply(reply)
+	return frappe._dict(ok=True, amount=reply.amount, currency=reply.currency)
 
 
 def issuer_call(method, **payload):
