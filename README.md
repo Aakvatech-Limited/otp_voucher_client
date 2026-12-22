@@ -10,7 +10,9 @@ This release covers Phase 1: a voucher is used in full on one sale.
 
 ## Functional coverage
 
-- **Redeem Voucher** and **Remove Voucher** buttons on the draft Sales Invoice. The dialog asks for the mobile number, sends the code and verifies it. It shows a countdown before a new code can be sent.
+- **Redeem Voucher** and **Remove Voucher** buttons on the draft Sales Invoice. The dialog has two methods:
+  - **Mobile Number and SMS Code.** The dialog asks for the mobile number, sends the code and verifies it. It shows a countdown before a new code can be sent.
+  - **Voucher ID.** The cashier scans the voucher card or types the voucher ID, for example `VCH-7K3Q-9XPM`. The issuer checks the ID and reserves the voucher in one step, with no SMS. A handheld scanner types into the field. The scan button uses the camera.
 - **Voucher fields on Sales Invoice.** Voucher, Voucher Amount, Voucher Mobile (masked), Voucher Redemption and Voucher Status. These fields are read-only and are not copied to a new invoice.
 - **A locked discount.** The voucher amount is set as Additional Discount on the Grand Total. The cashier cannot change the discount fields while the invoice has a voucher.
 - **OTP Voucher Client Settings.** The issuer URL, the API key and secret, the timeout and a **Test Connection** button.
@@ -19,6 +21,8 @@ This release covers Phase 1: a voucher is used in full on one sale.
 Navigation includes a Dock item on the ERPNext Desktop, the module Sidebar and the **OTP Voucher Client** workspace.
 
 ## How it works
+
+These steps are for the SMS Code method. For the Voucher ID method, steps 2 to 6 are one step: the cashier scans or types the voucher ID and clicks **Apply Voucher**. Steps 7 to 10 are the same.
 
 1. The cashier saves a draft Sales Invoice.
 2. The cashier clicks **Redeem Voucher** and enters the mobile number of the customer.
@@ -93,6 +97,8 @@ Open **Voucher Sync Queue**. A **Pending** row is a message that the issuer did 
 - Partial redemption of a voucher on more than one sale (Phase 2).
 - The cancellation or the return of a sale paid with a voucher.
 - The Point of Sale page. Use the Sales Invoice form.
+
+The [Product backlog](docs/backlog.md) tracks the delivery status and the acceptance of each item, including the work that is not in this release.
 
 ## Development
 
