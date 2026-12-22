@@ -34,6 +34,9 @@ class IssuerClient:
 	def verify_otp(self, **payload):
 		return self.call("verify_otp", **payload)
 
+	def redeem_voucher_id(self, **payload):
+		return self.call("redeem_voucher_id", **payload)
+
 	def start_submission(self, **payload):
 		return self.call("start_submission", **payload)
 
